@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact Book — Premium</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap (for modal only) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root{
+      --bg-1: #eaf6ff;
+      --bg-2: #f8fbff;
+      --muted: #6b7280;
+      --radius: 16px;
+      --glass: rgba(255,255,255,0.7);
+      --accent-from: #22c1c3;
+      --accent-to: #007cf0;
+      --card-elev: 0 12px 30px rgba(16,24,40,0.08);
+    }
+
+    html,body{height:100%; margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;}
+    body{
+      background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      -webkit-font-smoothing:antialiased;
+      color:#0f1724;
+    }
+
+    .wrap{
+      max-width:1060px;
+      margin:36px auto;
+      padding:26px;
+    }
+
+    /* top */
+    .top {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .brand {
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo {
+      width:64px; height:64px; border-radius:14px;
+      display:grid;place-items:center;color:#fff;font-weight:700;
+      background:linear-gradient(135deg,var(--accent-from),var(--accent-to));
+      box-shadow: var(--card-elev);
+      font-size:20px;
+    }
+    .title { margin:0; font-weight:700; font-size:20px; }
+    .subtitle { margin:0; color:var(--muted); font-size:13px; }
+
+    /* search + stats */
+    .controls {
+      display:flex; gap:12px; align-items:center;
+    }
+    .search {
+      display:flex; align-items:center; gap:10px;
+      background:var(--glass); padding:10px 14px; border-radius:12px;
+      box-shadow: var(--card-elev); width:420px;
+      transition: transform .12s ease, box-shadow .12s ease;
+      border:1px solid rgba(15,23,36,0.04);
+    }
+    .search:focus-within{ transform:translateY(-4px); box-shadow: 0 18px 40px rgba(3,7,18,0.08); }
+    .search input{ border:0; outline:none; background:transparent; width:100%; font-weight:600; color:#0f1724; }
+    .search svg{ opacity:.7 }
+
+    .stats {
+      display:flex; gap:12px; align-items:center;
+      background:linear-gradient(180deg,#ffffff,#fbfdff); padding:10px; border-radius:12px;
+      box-shadow: var(--card-elev); border:1px solid rgba(3,7,18,0.03);
+    }
+    .stat .n { font-weight:700; font-size:16px; }
+    .stat .l { color:var(--muted); font-size:12px; }
+
+    /* layout */
+    .content {
+      display:grid; grid-template-columns: 1fr 320px; gap:18px;
+    }
+    @media (max-width:920px){
+      .content { grid-template-columns: 1fr; }
+      .search { width:100%; }
+    }
+
+    /* list */
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.95));
+      padding:14px; border-radius:16px; box-shadow:var(--card-elev); border:1px solid rgba(3,7,18,0.04);
+      min-height:340px;
+    }
+    .contact-list { display:flex; flex-direction:column; gap:10px; max-height:62vh; overflow:auto; padding-right:6px; }
+
+    .contact {
+      display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      cursor:default;
+    }
+    .contact:hover{
+      transform: translateY(-6px);
+      box-shadow: 0 14px 34px rgba(3,7,18,0.06);
+      background: linear-gradient(90deg, rgba(34,193,195,0.04), rgba(0,124,240,0.03));
+    }
+
+    .avatar {
+      width:56px; height:56px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700;
+      flex-shrink:0; font-size:16px; box-shadow: 0 8px 18px rgba(3,7,18,0.06);
+    }
+    .info .name { font-weight:600; font-size:15px; }
+    .info .meta { color:var(--muted); font-size:13px; margin-top:4px; }
+
+    .actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+
+    .chip { background: #fff; padding:8px 10px; border-radius:999px; box-shadow: 0 8px 20px rgba(3,7,18,0.04); font-weight:600; }
+
+    /* right panel */
+    .right-panel { background:linear-gradient(180deg,#fff,#fbfdff); padding:14px; border-radius:12px; box-shadow:var(--card-elev); border:1px solid rgba(3,7,18,0.03); }
+    .compact { font-size:13px; color:var(--muted); }
+
+    /* FAB */
+    .fab {
+      position:fixed; right:28px; bottom:28px; width:64px; height:64px; border-radius:50%;
+      display:grid; place-items:center; color:white; background:linear-gradient(135deg,var(--accent-from),var(--accent-to));
+      border:0; box-shadow: 0 20px 44px rgba(3,7,18,0.12); font-size:28px; cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .fab:hover { transform: translateY(-6px); box-shadow: 0 30px 60px rgba(3,7,18,0.16); }
+
+    /* modal tweaks */
+    .modal-content { border-radius:14px; overflow:hidden; }
+    .modal .form-control:focus { box-shadow: 0 6px 22px rgba(2,6,23,0.08); border-color: rgba(0,124,240,0.3); }
+
+    /* small */
+    @media (max-width:480px){
+      .logo{ width:48px;height:48px;font-size:18px; border-radius:12px; }
+      .avatar{ width:48px;height:48px }
+      .top { flex-direction:column; align-items:flex-start; gap:12px; }
+      .controls { width:100%; justify-content:space-between; }
+    }
+
+    /* subtle entry animation */
+    .fade-in { animation: fadeInUp .45s both; }
+    @keyframes fadeInUp {
+      from { opacity:0; transform: translateY(8px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top fade-in">
+      <div class="brand">
+        <div class="logo">CB</div>
+        <div>
+          <div class="title">Contact Book</div>
+          <div class="subtitle">Modern · premium · responsive</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search" title="Search">
+          <!-- magnifier -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#0f1724" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#0f1724" stroke-width="1.6"/></svg>
+          <input id="search" type="search" placeholder="Search name, phone or email..." />
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="n" id="totalCount">0</div>
+            <div class="l">Contacts</div>
+          </div>
+          <div class="stat" style="margin-left:8px;">
+            <div class="n" id="lastAdded">—</div>
+            <div class="l">Last added</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="panel fade-in">
+        <div id="contactList" class="contact-list"></div>
+      </div>
+
+      <aside class="right-panel fade-in">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:700">Quick actions</div>
+            <div class="compact">Tools to manage your contacts</div>
+          </div>
+          <div class="chip" id="countChip">0</div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-light" id="refreshBtn">Refresh</button>
+          <button class="btn btn-outline-primary" id="sortBtn">Sort: Newest</button>
+          <div style="height:12px"></div>
+          <div style="color:var(--muted);font-size:13px">Tip: click + to add a contact. Use search for quick filter.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Floating add -->
+  <button class="fab" id="fab" aria-label="Add contact">＋</button>
+
+  <!-- Modal (Bootstrap) -->
+  <div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="modalForm" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Add contact</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input id="editId" type="hidden" />
+          <div class="mb-3">
+            <label class="form-label small">Full name</label>
+            <input id="mName" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Phone</label>
+            <input id="mPhone" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Email</label>
+            <input id="mEmail" type="email" class="form-control" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // API endpoint (adjust if needed)
+    const API = '/contacts';
+
+    // state
+    let contacts = [];
+    let sortNewest = true;
+
+    const modalEl = document.getElementById('contactModal');
+    const modal = new bootstrap.Modal(modalEl);
+
+    // helpers
+    const $ = id => document.getElementById(id);
+    function initials(name){
+      if(!name) return '??';
+      const parts = name.trim().split(/\s+/);
+      if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+      return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+    }
+    function gradientFor(s){
+      const grads = [
+        'linear-gradient(135deg,#22c1c3,#007cf0)',
+        'linear-gradient(135deg,#ff8a65,#ff6b6b)',
+        'linear-gradient(135deg,#7ee8fa,#80ff72)',
+        'linear-gradient(135deg,#ffd7a0,#ffb199)',
+        'linear-gradient(135deg,#c3a6ff,#7c83ff)'
+      ];
+      let sum=0; for(let i=0;i<s.length;i++) sum += s.charCodeAt(i);
+      return grads[sum%grads.length];
+    }
+    function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[ch])); }
+
+    // fetch
+    async function fetchContacts(){
+      try{
+        const res = await fetch(API);
+        if(!res.ok) throw new Error('fetch failed');
+        contacts = await res.json();
+      }catch(err){
+        contacts = [];
+        console.error(err);
+        Swal.fire({icon:'error', title:'Gagal memuat', text:'Tidak dapat mengambil kontak.'});
+      }
+      render();
+    }
+
+    // render list
+    function render(filter=''){
+      const list = $('contactList');
+      list.innerHTML = '';
+      const arr = sortNewest ? [...contacts].sort((a,b)=>b.id-a.id) : [...contacts].sort((a,b)=>a.id-b.id);
+
+      const filtered = filter.trim() ? arr.filter(c=>{
+        const q = filter.toLowerCase();
+        return (c.name||'').toLowerCase().includes(q) || (c.phone||'').toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q);
+      }) : arr;
+
+      $('totalCount').textContent = filtered.length;
+      $('countChip').textContent = filtered.length;
+      $('lastAdded').textContent = filtered.length ? new Date(filtered[0].createdAt || Date.now()).toLocaleDateString() : '—';
+
+      if(filtered.length===0){
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No contacts yet — click + to add.';
+        list.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(c=>{
+        const node = document.createElement('div');
+        node.className = 'contact fade-in';
+        node.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="avatar" style="background:${gradientFor(c.name)}">${initials(c.name)}</div>
+            <div class="info">
+              <div class="name">${escapeHtml(c.name)}</div>
+              <div class="meta">${escapeHtml(c.phone)} · <span style="color:var(--muted)">${escapeHtml(c.email||'-')}</span></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-outline-primary" onclick="onEdit(${c.id})">Edit</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="onDelete(${c.id})">Delete</button>
+          </div>
+        `;
+        list.appendChild(node);
+      });
+    }
+
+    // create / update
+    $('modalForm').addEventListener('submit', async (ev)=>{
+      ev.preventDefault();
+      const id = $('editId').value;
+      const payload = { name: $('mName').value.trim(), phone: $('mPhone').value.trim(), email: $('mEmail').value.trim() };
+      if(!payload.name || !payload.phone){ Swal.fire({icon:'warning', title:'Lengkapi', text:'Nama & nomor wajib diisi'}); return; }
+
+      try{
+        if(id){
+          const res = await fetch(`${API}/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+          if(!res.ok) throw new Error('update failed');
+          Swal.fire({icon:'success', title:'Diubah', toast:true, position:'top-end', timer:900, showConfirmButton:false});
+        } else {
+          const res = await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+          if(!res.ok) throw new Error('create failed');
+          Swal.fire({icon:'success', title:'Ditambahkan', toast:true, position:'top-end', timer:900, showConfirmButton:false});
+        }
+      }catch(e){
+        console.error(e);
+        Swal.fire({icon:'error', title:'Error', text:'Gagal menyimpan kontak'});
+      } finally {
+        modal.hide();
+        await fetchContacts();
+      }
+    });
+
+    // edit
+    window.onEdit = function(id){
+      const c = contacts.find(x=>x.id===id);
+      if(!c) return;
+      $('modalTitle').textContent = 'Edit contact';
+      $('editId').value = c.id;
+      $('mName').value = c.name;
+      $('mPhone').value = c.phone;
+      $('mEmail').value = c.email || '';
+      modal.show();
+    };
+
+    // delete
+    window.onDelete = async function(id){
+      const c = contacts.find(x=>x.id===id);
+      if(!c) return;
+      const r = await Swal.fire({ title:`Delete ${escapeHtml(c.name)}?`, text:'This action cannot be undone.', icon:'warning', showCancelButton:true, confirmButtonText:'Delete' });
+      if(r.isConfirmed){
+        try{
+          const res = await fetch(`${API}/${id}`, { method:'DELETE' });
+          if(!res.ok) throw new Error('delete failed');
+          Swal.fire({icon:'success', title:'Deleted', toast:true, position:'top-end', timer:900, showConfirmButton:false});
+          await fetchContacts();
+        }catch(e){
+          console.error(e);
+          Swal.fire({icon:'error', title:'Gagal', text:'Tidak dapat menghapus kontak'});
+        }
+      }
+    };
+
+    // fab open
+    $('fab').addEventListener('click', ()=>{
+      $('modalTitle').textContent = 'Add contact';
+      $('editId').value = '';
+      $('mName').value = '';
+      $('mPhone').value = '';
+      $('mEmail').value = '';
+      modal.show();
+    });
+
+    // search
+    $('search').addEventListener('input', (e)=> render(e.target.value));
+
+    // refresh & sort
+    $('refreshBtn').addEventListener('click', fetchContacts);
+    $('sortBtn').addEventListener('click', ()=>{
+      sortNewest = !sortNewest;
+      $('sortBtn').textContent = sortNewest ? 'Sort: Newest' : 'Sort: Oldest';
+      render($('search').value);
+    });
+
+    // initial load
+    fetchContacts();
+
+    // helpful reload on focus
+    window.addEventListener('focus', fetchContacts);
+  </script>
+</body>
+</html>
